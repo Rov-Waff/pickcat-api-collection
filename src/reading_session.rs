@@ -3,7 +3,7 @@
 //! 参见 <https://pickcat-docs.xiaole6324.fun/reading-session.html>。
 
 use crate::dto::reading_session::{ReadingBatchDTO, ReadingBatchResponseDTO, VisiblePostDTO};
-use crate::{Error, PickcatAccound};
+use crate::{Error, PickcatAccount};
 
 /// 阅读埋点，来自文档的「阅读会话」章节
 /// (<https://pickcat-docs.xiaole6324.fun/reading-session.html>)。
@@ -22,7 +22,7 @@ pub trait ReadingSessionBehavior {
     ) -> impl std::future::Future<Output = Result<ReadingBatchResponseDTO, Error>> + Send;
 }
 
-impl ReadingSessionBehavior for PickcatAccound {
+impl ReadingSessionBehavior for PickcatAccount {
     async fn report_reading_batch(
         &self,
         session_id: &str,
@@ -42,6 +42,7 @@ impl ReadingSessionBehavior for PickcatAccound {
                 "{}/api/v1/reading-sessions/{}/batches/{}",
                 self.base_url, session_id, batch_no
             ))
+            .header("pickcat_session", &self.session)
             .json(&dto)
             .send()
             .await?

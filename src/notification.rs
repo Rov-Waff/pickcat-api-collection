@@ -3,7 +3,7 @@
 //! 参见 <https://pickcat-docs.xiaole6324.fun/notification.html>。
 
 use crate::dto::notification::NotificationSummaryDTO;
-use crate::{Error, PickcatAccound};
+use crate::{Error, PickcatAccount};
 
 /// 通知接口，来自文档的「通知」章节
 /// (<https://pickcat-docs.xiaole6324.fun/notification.html>)。
@@ -16,11 +16,12 @@ pub trait NotificationBehavior {
     ) -> impl std::future::Future<Output = Result<NotificationSummaryDTO, Error>> + Send;
 }
 
-impl NotificationBehavior for PickcatAccound {
+impl NotificationBehavior for PickcatAccount {
     async fn get_notification_summary(&self) -> Result<NotificationSummaryDTO, Error> {
         Ok(self
             .client
             .get(format!("{}/api/v1/notification-summary", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<NotificationSummaryDTO>()

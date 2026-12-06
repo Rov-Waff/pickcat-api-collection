@@ -10,7 +10,7 @@ use crate::dto::topic::{
     TopicListItemDTO, TopicPostDTO, TopicRecommendationsDTO,
 };
 use crate::dto::user::CursorListDTO;
-use crate::{Error, PickcatAccound};
+use crate::{Error, PickcatAccount};
 
 /// 主题与内容接口，来自文档的「主题与内容」章节
 /// (<https://pickcat-docs.xiaole6324.fun/topic.html>)。
@@ -122,7 +122,7 @@ fn push_query(params: &mut Vec<(&str, String)>, key: &'static str, value: Option
     }
 }
 
-impl TopicBehavior for PickcatAccound {
+impl TopicBehavior for PickcatAccount {
     async fn list_topics(
         &self,
         limit: Option<u32>,
@@ -143,6 +143,7 @@ impl TopicBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<TopicListItemDTO>>()
@@ -167,6 +168,7 @@ impl TopicBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<TopicRecommendationsDTO>()
@@ -177,6 +179,7 @@ impl TopicBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/topics/{}", self.base_url, topic_id))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<TopicDetailDTO>()
@@ -203,6 +206,7 @@ impl TopicBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<TopicPostDTO>>()
@@ -229,6 +233,7 @@ impl TopicBehavior for PickcatAccound {
             .header("Idempotency-Key", idempotency_key)
             .header("origin", self.base_url.clone())
             .json(&dto)
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CreatePostResponseDTO>()
@@ -253,6 +258,7 @@ impl TopicBehavior for PickcatAccound {
             .header("Idempotency-Key", idempotency_key)
             .header("origin", self.base_url.clone())
             .json(&dto)
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CreatePostResponseDTO>()
@@ -281,6 +287,7 @@ impl TopicBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<PostSubmissionDTO>>()
@@ -294,6 +301,7 @@ impl TopicBehavior for PickcatAccound {
                 "{}/api/v1/post-submissions/{}",
                 self.base_url, submission_id
             ))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<PostSubmissionDTO>()

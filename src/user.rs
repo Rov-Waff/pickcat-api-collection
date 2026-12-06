@@ -3,7 +3,7 @@
 //! 参见 <https://pickcat-docs.xiaole6324.fun/user.html>。
 
 use crate::dto::user::*;
-use crate::{Error, PickcatAccound};
+use crate::{Error, PickcatAccount};
 
 /// User-chapter endpoints from the docs
 /// (<https://pickcat-docs.xiaole6324.fun/user.html>): profile, content,
@@ -165,11 +165,12 @@ fn push_query(params: &mut Vec<(&str, String)>, key: &'static str, value: Option
     }
 }
 
-impl UserProfileBehavior for PickcatAccound {
+impl UserProfileBehavior for PickcatAccount {
     async fn get_user_information(&self, user_id: &str) -> Result<GetUserInformationDTO, Error> {
         Ok(self
             .client
             .get(format!("{}/api/v1/users/{}", self.base_url, user_id))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<GetUserInformationDTO>()
@@ -188,6 +189,7 @@ impl UserProfileBehavior for PickcatAccound {
             .client
             .patch(format!("{}/api/v1/users/{}", self.base_url, user_id))
             .json(&dto)
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<GetUserInformationDTO>()
@@ -198,6 +200,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/users/{}/email", self.base_url, user_id))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<GetUserEmailDTO>()
@@ -222,6 +225,7 @@ impl UserProfileBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<GetUserInformationDTO>>()
@@ -246,6 +250,7 @@ impl UserProfileBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<GetUserInformationDTO>>()
@@ -263,7 +268,12 @@ impl UserProfileBehavior for PickcatAccound {
         if let Some(limit) = limit {
             request = request.query(&[("limit", limit)]);
         }
-        Ok(request.send().await?.json::<UserSubjectsDTO>().await?)
+        Ok(request
+            .header("pickcat_session", &self.session)
+            .send()
+            .await?
+            .json::<UserSubjectsDTO>()
+            .await?)
     }
 
     async fn get_user_posts(
@@ -282,7 +292,12 @@ impl UserProfileBehavior for PickcatAccound {
         if !params.is_empty() {
             request = request.query(&params);
         }
-        Ok(request.send().await?.json::<UserRepliesDTO>().await?)
+        Ok(request
+            .header("pickcat_session", &self.session)
+            .send()
+            .await?
+            .json::<UserRepliesDTO>()
+            .await?)
     }
 
     async fn get_user_featured_topics(
@@ -295,6 +310,7 @@ impl UserProfileBehavior for PickcatAccound {
                 "{}/api/v1/users/{}/featured-topics",
                 self.base_url, user_id
             ))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<UserFeaturedTopicsDTO>()
@@ -314,6 +330,7 @@ impl UserProfileBehavior for PickcatAccound {
             request = request.query(&[("limit", limit)]);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<serde_json::Value>>()
@@ -324,6 +341,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/users/{}/badges", self.base_url, user_id))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<UserBadgesDTO>()
@@ -337,6 +355,7 @@ impl UserProfileBehavior for PickcatAccound {
                 "{}/api/v1/users/{}/badge-display",
                 self.base_url, user_id
             ))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<BadgeDisplayDTO>()
@@ -351,6 +370,7 @@ impl UserProfileBehavior for PickcatAccound {
             .client
             .get(format!("{}/api/v1/user-badge-displays", self.base_url))
             .query(&[("userIds", user_ids.join(","))])
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<UserBadgeDisplaysDTO>()
@@ -375,6 +395,7 @@ impl UserProfileBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<ProfileActivityDTO>>()
@@ -397,6 +418,7 @@ impl UserProfileBehavior for PickcatAccound {
             request = request.query(&params);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<ProfileActivityDTO>>()
@@ -414,6 +436,7 @@ impl UserProfileBehavior for PickcatAccound {
                 "{}/api/v1/users/{}/level-contributions/{}",
                 self.base_url, user_id, year
             ))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<LevelContributionsDTO>()
@@ -427,6 +450,7 @@ impl UserProfileBehavior for PickcatAccound {
                 "{}/api/v1/level-contributions/{}",
                 self.base_url, year
             ))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<LevelContributionsDTO>()
@@ -437,6 +461,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/level-progress", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<LevelProgressDTO>()
@@ -447,6 +472,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/content-length-limit", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<ContentLengthLimitDTO>()
@@ -457,6 +483,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/topic-collection-usage", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<TopicCollectionUsageDTO>()
@@ -467,6 +494,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/file-storage", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<FileStorageDTO>()
@@ -484,6 +512,7 @@ impl UserProfileBehavior for PickcatAccound {
             request = request.query(&[("limit", limit)]);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CursorListDTO<serde_json::Value>>()
@@ -494,6 +523,7 @@ impl UserProfileBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/avatar-presets", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<AvatarPresetsDTO>()

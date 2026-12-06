@@ -3,7 +3,7 @@
 //! 参见 <https://pickcat-docs.xiaole6324.fun/media.html>。
 
 use crate::dto::media::{FileListDTO, UploadedFileDTO};
-use crate::{Error, PickcatAccound};
+use crate::{Error, PickcatAccount};
 
 /// 媒体资源接口，来自文档的「媒体资源」章节
 /// (<https://pickcat-docs.xiaole6324.fun/media.html>)。
@@ -53,7 +53,7 @@ pub trait MediaBehavior {
     ) -> impl std::future::Future<Output = Result<Vec<u8>, Error>> + Send;
 }
 
-impl MediaBehavior for PickcatAccound {
+impl MediaBehavior for PickcatAccount {
     async fn upload_file(
         &self,
         idempotency_key: &str,
@@ -71,6 +71,7 @@ impl MediaBehavior for PickcatAccound {
             .post(format!("{}/api/v1/files", self.base_url))
             .header("Idempotency-Key", idempotency_key)
             .header("origin", self.base_url.clone())
+            .header("pickcat_session", &self.session)
             .multipart(form)
             .send()
             .await?
@@ -103,13 +104,19 @@ impl MediaBehavior for PickcatAccound {
         if !params.is_empty() {
             request = request.query(&params);
         }
-        Ok(request.send().await?.json::<FileListDTO>().await?)
+        Ok(request
+            .header("pickcat_session", &self.session)
+            .send()
+            .await?
+            .json::<FileListDTO>()
+            .await?)
     }
 
     async fn get_file(&self, file_id: &str) -> Result<Vec<u8>, Error> {
         Ok(self
             .client
             .get(format!("{}/api/v1/files/{}", self.base_url, file_id))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .error_for_status()?
@@ -126,6 +133,7 @@ impl MediaBehavior for PickcatAccound {
             request = request.query(&[("v", version)]);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .error_for_status()?
@@ -147,6 +155,7 @@ impl MediaBehavior for PickcatAccound {
             request = request.query(&[("emoji-read", emoji_read)]);
         }
         Ok(request
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .error_for_status()?

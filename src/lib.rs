@@ -55,8 +55,6 @@ use std::time::Duration;
 use anyhow::Result;
 use reqwest::Client;
 
-use crate::dto::LoginDTO;
-
 /// 调用 API 时可能出现的错误。
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
@@ -76,53 +74,36 @@ pub mod reading_session;
 pub mod tag;
 pub mod topic;
 pub mod user;
-const BASE_URL: &str = "https://cdsq.dao3.fun";
+const BASE_URL: &str = "https://pickcat.dao3.fun";
 
 /// 已登录的 Pickcat 账号，是访问所有接口的入口。
 ///
 /// 构造时即完成登录并保存会话 Cookie；各章节的方法由对应 trait 提供
 /// （见 crate 文档的表格）。
 #[derive(Debug)]
-pub struct PickcatAccound {
+pub struct PickcatAccount {
     pub username: String,
     pub password: String,
     pub client: Client,
-    /// API 根地址；默认 `https://cdsq.dao3.fun`，测试时可注入 mock server。
+    pub session: String,
+    /// API 根地址；默认 `https://pickcat.dao3.fun`，测试时可注入 mock server。
     pub base_url: String,
 }
 
-impl PickcatAccound {
+impl PickcatAccount {
     /// 使用默认 API 根地址登录。
-    pub async fn new(username: &str, password: &str) -> Result<Self, Error> {
-        Self::with_base_url(username, password, BASE_URL).await
-    }
-
-    /// 与 [`PickcatAccound::new`] 相同，但可指定 API 根地址。
-    ///
-    /// 主要用于测试：把 `base_url` 指向 mock server 即可离线验证请求。
-    pub async fn with_base_url(
-        username: &str,
-        password: &str,
-        base_url: &str,
-    ) -> Result<Self, Error> {
-        let client = Client::builder()
-            .connect_timeout(Duration::from_secs(30))
+    pub async fn new(username: &str, password: &str, session: &str) -> Result<Self, Error> {
+        let cli = Client::builder()
+            .timeout(Duration::from_mins(1))
             .cookie_store(true)
             .build()?;
-        let dto = LoginDTO {
+
+        Ok(PickcatAccount {
             username: username.to_string(),
             password: password.to_string(),
-        };
-        client
-            .post(format!("{}/api/v1/session", base_url))
-            .json(&dto)
-            .send()
-            .await?;
-        Ok(Self {
-            username: username.to_string(),
-            password: password.to_string(),
-            client: client,
-            base_url: base_url.to_string(),
+            client: cli,
+            base_url: BASE_URL.to_string(),
+            session: session.to_string(),
         })
     }
 }

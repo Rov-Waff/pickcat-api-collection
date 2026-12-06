@@ -2,7 +2,7 @@
 //!
 //! 参见 <https://pickcat-docs.xiaole6324.fun/auth.html>。
 
-use crate::{Error, PickcatAccound};
+use crate::{Error, PickcatAccount};
 
 use crate::dto::auth::{
     CurrentQuestionDTO, ExamStatusDTO, RegistrationDTO, SendRegistrationDTO, SendVerifyEmailDTO,
@@ -40,11 +40,12 @@ pub trait UserBehavior {
     ) -> impl Future<Output = Result<SubmitExamAnswerResponseDTO, Error>> + Send;
 }
 
-impl UserBehavior for PickcatAccound {
+impl UserBehavior for PickcatAccount {
     async fn get_current_user_session(&self) -> Result<SessionDTO, Error> {
         Ok(self
             .client
             .get(format!("{}/api/v1/session", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<SessionDTO>()
@@ -96,6 +97,7 @@ impl UserBehavior for PickcatAccound {
         Ok(self
             .client
             .get(format!("{}/api/v1/entrance-exam", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<ExamStatusDTO>()
@@ -106,6 +108,7 @@ impl UserBehavior for PickcatAccound {
         Ok(self
             .client
             .post(format!("{}/api/v1/entrance-exam/attempts", self.base_url))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<StartExamDTO>()
@@ -119,6 +122,7 @@ impl UserBehavior for PickcatAccound {
                 "{}/api/v1/entrance-exam/attempts/{}/current-question",
                 self.base_url, id
             ))
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<CurrentQuestionDTO>()
@@ -144,6 +148,7 @@ impl UserBehavior for PickcatAccound {
                 self.base_url, exam_id
             ))
             .json(&dto)
+            .header("pickcat_session", &self.session)
             .send()
             .await?
             .json::<SubmitExamAnswerResponseDTO>()
